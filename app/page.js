@@ -1190,7 +1190,10 @@ function BudgetStep({ goTo }) {
 
   useEffect(() => {
     fetch('/api/budget')
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error('Failed to load budget data');
+        return r.json();
+      })
       .then((d) => { setData(d); setLoading(false); })
       .catch(() => { setError('Could not load budget data.'); setLoading(false); });
   }, []);
@@ -1203,7 +1206,7 @@ function BudgetStep({ goTo }) {
     );
   }
 
-  if (error || !data) {
+  if (error || !data || !data.categories) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-5">
         <p className="text-slate-400">{error || 'No budget data available yet.'}</p>
